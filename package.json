@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-fox-schema-multi-conditions",
-	"version": "0.1.0",
+	"version": "0.1.2",
 	"description": "4-way Condition node for n8n (Yes, No, Unknown, Failure) with visual rule builders, value/status classification, and schema validation for flexible n8n templates.",
 	"keywords": [
 		"n8n-community-node-package",
