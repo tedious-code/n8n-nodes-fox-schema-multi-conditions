@@ -1,0 +1,67 @@
+{
+	"name": "n8n-nodes-fox-schema-multi-conditions",
+	"version": "0.1.0",
+	"description": "4-way Condition node for n8n (Yes, No, Unknown, Failure) with visual rule builders, value/status classification, and schema validation for flexible n8n templates.",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n-community-node",
+		"foxschema",
+		"conditions",
+		"multi-conditions",
+		"if",
+		"switch",
+		"routing",
+		"yes-no-unknown-failure",
+		"workflow"
+	],
+	"license": "MIT",
+	"author": {
+		"name": "Huy Phan",
+		"email": "huyplb@live.com"
+	},
+	"homepage": "https://foxschema.com",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/tedious-code/n8n-nodes-fox-schema-multi-conditions.git"
+	},
+	"engines": {
+		"node": ">=20"
+	},
+	"packageManager": "pnpm@10.23.0",
+	"main": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"files": [
+		"dist"
+	],
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	},
+	"scripts": {
+		"build": "tsc && node scripts/copy-assets.mjs",
+		"dev": "tsc --watch",
+		"test": "pnpm run build && tsc --noEmit && node --import tsx --test test/*.test.ts",
+		"validate:n8n": "node scripts/validate-n8n-package.mjs",
+		"scan:n8n": "node scripts/scan-n8n-local.mjs",
+		"prepublishOnly": "npm run build"
+	},
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [],
+		"nodes": [
+			"dist/nodes/FoxSchemaMultiConditions/FoxSchemaMultiConditions.node.js"
+		]
+	},
+	"dependencies": {},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	},
+	"devDependencies": {
+		"@n8n/scan-community-package": "beta",
+		"@types/node": "^20.11.30",
+		"n8n-workflow": "^2.0.1",
+		"tsx": "^4.23.1",
+		"typescript": "^5.4.5"
+	}
+}

@@ -1,0 +1,78 @@
+name: Publish to npm
+
+# Publishes n8n-nodes-fox-schema-multi-conditions to npmjs.com using npm Trusted
+# Publishing (OIDC). No long-lived NPM_TOKEN secret is needed — GitHub Actions
+# mints a short-lived OIDC token verified directly by npm.
+#
+# One-time setup on https://www.npmjs.com/package/n8n-nodes-fox-schema-multi-conditions/access:
+#   Trusted Publisher -> GitHub Actions
+#     Organization or user: tedious-code
+#     Repository:           n8n-nodes-fox-schema-multi-conditions
+#     Workflow filename:    publish.yml
+#     Environment name:     (leave blank)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'npm dist-tag (e.g. latest, beta)'
+        required: false
+        default: 'latest'
+      dry_run:
+        description: 'Run all checks and npm publish --dry-run without publishing'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Upgrade npm for OIDC Trusted Publishing (requires npm >= 11.5.1)
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build package
+        run: pnpm build
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Validate n8n package layout
+        run: pnpm run validate:n8n
+
+      - name: Scan n8n community package rules
+        run: pnpm run scan:n8n
+
+      - name: Publish (dry run)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: npm publish --provenance --access public --dry-run
+
+      - name: Publish to npm with provenance (OIDC Trusted Publishing)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        run: |
+          TAG="${{ github.event.inputs.tag || 'latest' }}"
+          npm publish --provenance --access public --tag "$TAG" --loglevel verbose

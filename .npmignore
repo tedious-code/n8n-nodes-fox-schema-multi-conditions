@@ -1,0 +1,8 @@
+node_modules/
+test/
+scripts/
+examples/
+tmp/
+*.tgz
+*.tsbuildinfo
+.DS_Store
