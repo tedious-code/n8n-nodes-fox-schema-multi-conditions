@@ -4,6 +4,64 @@ A flexible **4-way Condition node** for **n8n** that routes items into **Yes**, 
 
 > **Package naming note:** n8n requires community node npm packages to begin with `n8n-nodes-` (plural), so this package is named `n8n-nodes-fox-schema-multi-conditions`.
 
+---
+
+## Installation
+
+1. In n8n, go to **Settings → Community Nodes**.
+2. Click **Install** and enter `n8n-nodes-fox-schema-multi-conditions`.
+3. Restart n8n if prompted.
+
+---
+
+## Demo & Screenshots
+
+- **Sample workflow:** [examples/sample-workflow-4way-conditions.json](examples/sample-workflow-4way-conditions.json)
+
+### Canvas Execution (4-Way Routing: Approved / Rejected / Pending / Error)
+Four incoming items are routed in a single node into four custom-labeled output branches (`Approved`, `Rejected`, `Pending`, `Error`).
+
+![Canvas Execution](https://raw.githubusercontent.com/tedious-code/n8n-nodes-fox-schema-multi-conditions/main/screenshots/canvas-executed.png)
+
+### Node Configuration, Input & Output
+![Node Input and Output](https://raw.githubusercontent.com/tedious-code/n8n-nodes-fox-schema-multi-conditions/main/screenshots/node-input-output.png)
+
+### Example Input & Output (`ifFourWay` mode with `Include Evaluation Metadata`)
+
+Input (4 items):
+```json
+[
+  { "id": 1, "status": "approved", "score": 95 },
+  { "id": 2, "status": "rejected", "score": 40 },
+  { "id": 3, "status": null, "score": 70 },
+  { "id": 4, "status": "failed", "score": 0 }
+]
+```
+
+Outputs (routed across 4 branches):
+- **Output 0 (`Approved` / Yes):**
+```json
+[
+  {
+    "id": 1,
+    "status": "approved",
+    "score": 95,
+    "_condition": {
+      "branch": "yes",
+      "label": "Approved",
+      "mode": "ifFourWay",
+      "reason": "All conditions matched (AND)",
+      "matchedRule": "andAllMatched"
+    }
+  }
+]
+```
+- **Output 1 (`Rejected` / No):** `{ "id": 2, "status": "rejected", "score": 40, "_condition": { "branch": "no", "label": "Rejected", ... } }`
+- **Output 2 (`Pending` / Unknown):** `{ "id": 3, "status": null, "score": 70, "_condition": { "branch": "unknown", "label": "Pending", ... } }`
+- **Output 3 (`Error` / Failure):** `{ "id": 4, "status": "failed", "score": 0, "_condition": { "branch": "failure", "label": "Error", ... } }`
+
+---
+
 ## Why 4 Outputs?
 
 n8n's built-in **If** node only supports two paths (**true** / **false**). Real workflows and reusable templates frequently encounter four distinct outcomes:
